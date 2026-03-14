@@ -1,0 +1,607 @@
+import React, { useState } from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, useParams, useNavigate } from 'react-router-dom';
+
+// Styles
+const styles = {
+  app: {
+    minHeight: '100vh',
+    fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+  },
+  header: {
+    backgroundColor: '#282c34',
+    padding: '20px',
+    color: 'white',
+    textAlign: 'center',
+    marginBottom: '30px'
+  },
+  headerTitle: {
+    margin: 0,
+    fontSize: '2.5rem'
+  },
+  main: {
+    maxWidth: '1200px',
+    margin: '0 auto',
+    padding: '0 20px 40px'
+  },
+  filterContainer: {
+    display: 'flex',
+    gap: '20px',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    marginBottom: '30px',
+    padding: '20px',
+    backgroundColor: 'white',
+    borderRadius: '8px',
+    boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+  },
+  filterGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '5px',
+    minWidth: '200px'
+  },
+  filterLabel: {
+    fontWeight: 600,
+    color: '#555',
+    fontSize: '0.9rem'
+  },
+  filterInput: {
+    padding: '10px',
+    border: '1px solid #ddd',
+    borderRadius: '4px',
+    fontSize: '1rem',
+    outline: 'none'
+  },
+  formContainer: {
+    backgroundColor: 'white',
+    padding: '30px',
+    borderRadius: '8px',
+    boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+    marginBottom: '30px'
+  },
+  formTitle: {
+    marginBottom: '20px',
+    color: '#333',
+    textAlign: 'center'
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '20px',
+    maxWidth: '500px',
+    margin: '0 auto'
+  },
+  formGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '5px'
+  },
+  formGroupLabel: {
+    fontWeight: 600,
+    color: '#555',
+    fontSize: '0.9rem'
+  },
+  formInput: {
+    padding: '10px',
+    border: '1px solid #ddd',
+    borderRadius: '4px',
+    fontSize: '1rem'
+  },
+  errorInput: {
+    borderColor: '#dc3545'
+  },
+  errorMessage: {
+    color: '#dc3545',
+    fontSize: '0.85rem'
+  },
+  submitBtn: {
+    backgroundColor: '#007bff',
+    color: 'white',
+    padding: '12px',
+    border: 'none',
+    borderRadius: '4px',
+    fontSize: '1rem',
+    fontWeight: 600,
+    cursor: 'pointer',
+    marginTop: '10px'
+  },
+  movieList: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+    gap: '30px',
+    justifyItems: 'center',
+    marginTop: '30px'
+  },
+  movieCard: {
+    position: 'relative',
+    width: '300px',
+    borderRadius: '8px',
+    overflow: 'hidden',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
+    backgroundColor: 'white',
+    cursor: 'pointer',
+    transition: 'transform 0.3s ease',
+    textDecoration: 'none',
+    color: 'inherit',
+    display: 'block'
+  },
+  moviePoster: {
+    width: '100%',
+    height: '400px',
+    objectFit: 'cover'
+  },
+  movieInfo: {
+    padding: '15px',
+    backgroundColor: 'white'
+  },
+  movieTitle: {
+    margin: '0 0 10px 0',
+    fontSize: '1.2rem',
+    color: '#333'
+  },
+  movieRating: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '5px'
+  },
+  ratingStar: {
+    color: '#ffc107',
+    fontSize: '1.2rem'
+  },
+  noMovies: {
+    textAlign: 'center',
+    padding: '50px',
+    fontSize: '1.2rem',
+    color: '#666',
+    width: '100%'
+  },
+  movieDetailContainer: {
+    maxWidth: '900px',
+    margin: '0 auto',
+    padding: '20px'
+  },
+  backButton: {
+    backgroundColor: '#6c757d',
+    color: 'white',
+    padding: '10px 20px',
+    border: 'none',
+    borderRadius: '4px',
+    fontSize: '1rem',
+    cursor: 'pointer',
+    marginBottom: '20px',
+    textDecoration: 'none',
+    display: 'inline-block'
+  },
+  movieDetailCard: {
+    backgroundColor: 'white',
+    borderRadius: '8px',
+    overflow: 'hidden',
+    boxShadow: '0 4px 8px rgba(0,0,0,0.1)'
+  },
+  movieDetailPoster: {
+    width: '100%',
+    maxHeight: '500px',
+    objectFit: 'cover'
+  },
+  movieDetailContent: {
+    padding: '30px'
+  },
+  movieDetailTitle: {
+    fontSize: '2.5rem',
+    marginBottom: '10px',
+    color: '#333'
+  },
+  movieDetailRating: {
+    fontSize: '1.2rem',
+    marginBottom: '20px',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '5px'
+  },
+  movieDetailDescription: {
+    fontSize: '1.1rem',
+    lineHeight: '1.8',
+    color: '#666',
+    marginBottom: '30px'
+  },
+  trailerContainer: {
+    marginTop: '30px'
+  },
+  trailerTitle: {
+    fontSize: '1.5rem',
+    marginBottom: '15px',
+    color: '#333'
+  },
+  videoWrapper: {
+    position: 'relative',
+    paddingBottom: '56.25%',
+    height: 0,
+    overflow: 'hidden'
+  },
+  iframe: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    border: 'none'
+  }
+};
+
+// MovieCard Component
+const MovieCard = ({ movie }) => {
+  return (
+    <Link to={`/movie/${movie.id}`} style={styles.movieCard}>
+      <img 
+        src={movie.posterURL || 'https://via.placeholder.com/300x400?text=No+Poster'} 
+        alt={movie.title} 
+        style={styles.moviePoster}
+      />
+      <div style={styles.movieInfo}>
+        <h3 style={styles.movieTitle}>{movie.title}</h3>
+        <div style={styles.movieRating}>
+          <span style={styles.ratingStar}>★</span>
+          <span>{movie.rating.toFixed(1)}</span>
+        </div>
+      </div>
+    </Link>
+  );
+};
+
+// MovieList Component
+const MovieList = ({ movies }) => {
+  if (movies.length === 0) {
+    return (
+      <div style={styles.noMovies}>
+        <p>No movies found matching your filters.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div style={styles.movieList}>
+      {movies.map(movie => (
+        <MovieCard key={movie.id} movie={movie} />
+      ))}
+    </div>
+  );
+};
+
+// Filter Component
+const Filter = ({ onTitleChange, onRatingChange, titleValue, ratingValue }) => {
+  return (
+    <div style={styles.filterContainer}>
+      <div style={styles.filterGroup}>
+        <label style={styles.filterLabel}>Filter by Title:</label>
+        <input
+          type="text"
+          placeholder="Search by title..."
+          value={titleValue}
+          onChange={(e) => onTitleChange(e.target.value)}
+          style={styles.filterInput}
+        />
+      </div>
+      
+      <div style={styles.filterGroup}>
+        <label style={styles.filterLabel}>Filter by Rating (min):</label>
+        <select
+          value={ratingValue}
+          onChange={(e) => onRatingChange(e.target.value)}
+          style={styles.filterInput}
+        >
+          <option value="">All Ratings</option>
+          <option value="9">9+</option>
+          <option value="8">8+</option>
+          <option value="7">7+</option>
+          <option value="6">6+</option>
+          <option value="5">5+</option>
+          <option value="4">4+</option>
+          <option value="3">3+</option>
+          <option value="2">2+</option>
+          <option value="1">1+</option>
+        </select>
+      </div>
+    </div>
+  );
+};
+
+// AddMovieForm Component
+const AddMovieForm = ({ onAddMovie }) => {
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    posterURL: '',
+    rating: '',
+    trailerLink: ''
+  });
+
+  const [errors, setErrors] = useState({});
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    if (!formData.title.trim()) newErrors.title = 'Title is required';
+    if (!formData.description.trim()) newErrors.description = 'Description is required';
+    if (!formData.rating) {
+      newErrors.rating = 'Rating is required';
+    } else {
+      const ratingNum = parseFloat(formData.rating);
+      if (isNaN(ratingNum) || ratingNum < 0 || ratingNum > 10) {
+        newErrors.rating = 'Rating must be between 0 and 10';
+      }
+    }
+    if (!formData.trailerLink.trim()) {
+      newErrors.trailerLink = 'Trailer link is required';
+    } else if (!formData.trailerLink.includes('youtube.com/embed/') && !formData.trailerLink.includes('youtu.be')) {
+      newErrors.trailerLink = 'Please enter a valid YouTube embed link';
+    }
+    return newErrors;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const newErrors = validateForm();
+    
+    if (Object.keys(newErrors).length === 0) {
+      onAddMovie({
+        ...formData,
+        rating: parseFloat(formData.rating)
+      });
+      
+      setFormData({
+        title: '',
+        description: '',
+        posterURL: '',
+        rating: '',
+        trailerLink: ''
+      });
+      setErrors({});
+    } else {
+      setErrors(newErrors);
+    }
+  };
+
+  return (
+    <div style={styles.formContainer}>
+      <h2 style={styles.formTitle}>Add New Movie</h2>
+      <form onSubmit={handleSubmit} style={styles.form}>
+        <div style={styles.formGroup}>
+          <label style={styles.formGroupLabel}>Title:</label>
+          <input
+            type="text"
+            name="title"
+            value={formData.title}
+            onChange={handleChange}
+            style={{
+              ...styles.formInput,
+              ...(errors.title ? styles.errorInput : {})
+            }}
+          />
+          {errors.title && <span style={styles.errorMessage}>{errors.title}</span>}
+        </div>
+
+        <div style={styles.formGroup}>
+          <label style={styles.formGroupLabel}>Description:</label>
+          <textarea
+            name="description"
+            value={formData.description}
+            onChange={handleChange}
+            rows="3"
+            style={{
+              ...styles.formInput,
+              ...(errors.description ? styles.errorInput : {})
+            }}
+          />
+          {errors.description && <span style={styles.errorMessage}>{errors.description}</span>}
+        </div>
+
+        <div style={styles.formGroup}>
+          <label style={styles.formGroupLabel}>Poster URL:</label>
+          <input
+            type="url"
+            name="posterURL"
+            value={formData.posterURL}
+            onChange={handleChange}
+            style={styles.formInput}
+          />
+        </div>
+
+        <div style={styles.formGroup}>
+          <label style={styles.formGroupLabel}>Rating (0-10):</label>
+          <input
+            type="number"
+            name="rating"
+            value={formData.rating}
+            onChange={handleChange}
+            min="0"
+            max="10"
+            step="0.1"
+            style={{
+              ...styles.formInput,
+              ...(errors.rating ? styles.errorInput : {})
+            }}
+          />
+          {errors.rating && <span style={styles.errorMessage}>{errors.rating}</span>}
+        </div>
+
+        <div style={styles.formGroup}>
+          <label style={styles.formGroupLabel}>Trailer Link (YouTube Embed URL):</label>
+          <input
+            type="url"
+            name="trailerLink"
+            value={formData.trailerLink}
+            onChange={handleChange}
+            placeholder="https://www.youtube.com/embed/..."
+            style={{
+              ...styles.formInput,
+              ...(errors.trailerLink ? styles.errorInput : {})
+            }}
+          />
+          {errors.trailerLink && <span style={styles.errorMessage}>{errors.trailerLink}</span>}
+        </div>
+
+        <button type="submit" style={styles.submitBtn}>Add Movie</button>
+      </form>
+    </div>
+  );
+};
+
+// MovieDetail Component
+const MovieDetail = ({ movies }) => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const movie = movies.find(m => m.id === parseInt(id));
+
+  if (!movie) {
+    return (
+      <div style={styles.movieDetailContainer}>
+        <button onClick={() => navigate('/')} style={styles.backButton}>
+          ← Back to Home
+        </button>
+        <div style={styles.movieDetailCard}>
+          <div style={styles.movieDetailContent}>
+            <h2>Movie not found!</h2>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={styles.movieDetailContainer}>
+      <button onClick={() => navigate('/')} style={styles.backButton}>
+        ← Back to Home
+      </button>
+      
+      <div style={styles.movieDetailCard}>
+        <img 
+          src={movie.posterURL || 'https://via.placeholder.com/900x500?text=No+Poster'} 
+          alt={movie.title} 
+          style={styles.movieDetailPoster}
+        />
+        <div style={styles.movieDetailContent}>
+          <h1 style={styles.movieDetailTitle}>{movie.title}</h1>
+          <div style={styles.movieDetailRating}>
+            <span style={styles.ratingStar}>★</span>
+            <span>{movie.rating.toFixed(1)} / 10</span>
+          </div>
+          
+          <h3>Description</h3>
+          <p style={styles.movieDetailDescription}>{movie.description}</p>
+          
+          {movie.trailerLink && (
+            <div style={styles.trailerContainer}>
+              <h3 style={styles.trailerTitle}>Trailer</h3>
+              <div style={styles.videoWrapper}>
+                <iframe
+                  src={movie.trailerLink}
+                  title={`${movie.title} trailer`}
+                  style={styles.iframe}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Home Component
+const Home = ({ movies, filterTitle, setFilterTitle, filterRating, setFilterRating, addMovie }) => {
+  const filteredMovies = movies.filter(movie => {
+    const titleMatch = movie.title.toLowerCase().includes(filterTitle.toLowerCase());
+    const ratingMatch = filterRating === '' || movie.rating >= parseFloat(filterRating);
+    return titleMatch && ratingMatch;
+  });
+
+  return (
+    <main style={styles.main}>
+      <Filter 
+        onTitleChange={setFilterTitle}
+        onRatingChange={setFilterRating}
+        titleValue={filterTitle}
+        ratingValue={filterRating}
+      />
+      <AddMovieForm onAddMovie={addMovie} />
+      <MovieList movies={filteredMovies} />
+    </main>
+  );
+};
+
+// Main App Component
+const App = () => {
+  const [movies, setMovies] = useState([
+    {
+      id: 1,
+      title: 'Inception',
+      description: 'A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.',
+      posterURL: 'https://image.tmdb.org/t/p/w500/9gk7adHYeDvHkCSEqAvQNLV5Uge.jpg',
+      rating: 8.8,
+      trailerLink: 'https://www.youtube.com/embed/YoHD9XEInc0'
+    },
+    {
+      id: 2,
+      title: 'The Dark Knight',
+      description: 'When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.',
+      posterURL: 'https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg',
+      rating: 9.0,
+      trailerLink: 'https://www.youtube.com/embed/EXeTwQWrcwY'
+    },
+    {
+      id: 3,
+      title: 'Interstellar',
+      description: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity\'s survival.',
+      posterURL: 'https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
+      rating: 8.6,
+      trailerLink: 'https://www.youtube.com/embed/zSWdZVtXT7E'
+    }
+  ]);
+
+  const [filterTitle, setFilterTitle] = useState('');
+  const [filterRating, setFilterRating] = useState('');
+
+  const addMovie = (newMovie) => {
+    setMovies([...movies, { ...newMovie, id: movies.length + 1 }]);
+  };
+
+  return (
+    <Router>
+      <div style={styles.app}>
+        <header style={styles.header}>
+          <h1 style={styles.headerTitle}>🎬 Movie App</h1>
+        </header>
+        
+        <Routes>
+          <Route path="/" element={
+            <Home 
+              movies={movies}
+              filterTitle={filterTitle}
+              setFilterTitle={setFilterTitle}
+              filterRating={filterRating}
+              setFilterRating={setFilterRating}
+              addMovie={addMovie}
+            />
+          } />
+          <Route path="/movie/:id" element={
+            <MovieDetail movies={movies} />
+          } />
+        </Routes>
+      </div>
+    </Router>
+  );
+};
+
+export default App;
